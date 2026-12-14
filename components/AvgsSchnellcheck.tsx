@@ -153,7 +153,8 @@ export function AvgsSchnellcheck({ source }: { source?: "google_ads" }) {
               : result.primaryCtaHref}>{result.primaryCtaLabel}</Button>
             {result.secondaryCtaHref && result.secondaryCtaLabel && (
               <Button
-                href={result.secondaryCtaHref === "whatsapp" ? siteConfig.contact.whatsappHref() : result.secondaryCtaHref}
+                href={result.secondaryCtaHref === "whatsapp" ? siteConfig.contact.whatsappHref() :
+                  source && result.secondaryCtaHref === "/termin" ? "/termin?kv_source=google_ads" : result.secondaryCtaHref}
                 external={result.secondaryCtaHref === "whatsapp"}
                 variant="text"
               >
@@ -163,7 +164,7 @@ export function AvgsSchnellcheck({ source }: { source?: "google_ads" }) {
           </div>
 
           {answers.status !== "hat_avgs" && <details className="rounded-[var(--radius-md)] border border-navy-100 bg-navy-50 p-4 sm:p-5">
-            <summary className="cursor-pointer font-semibold text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Persönlichen AVGS-Antrag vorbereiten</summary>
+            <summary className="cursor-pointer font-semibold text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">AVGS-Antrag erstellen und als PDF speichern</summary>
             <AvgsAnfrageAssistent need={answers.anliegen} traeger={answers.traeger} />
           </details>}
 

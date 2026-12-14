@@ -52,7 +52,7 @@ export function evaluateAvgsCheck(answers: AvgsAnswers): AvgsResult {
       headline: "Du hast bereits einen AVGS – sehr gut.",
       message: `Im kostenlosen Erstgespräch prüfen wir, ob dein Gutschein gültig ist und zu unserer Maßnahme passt. ${concernNote} Vor dem Coaching brauchst du eine schriftliche Bewilligung. ${formNote}`,
       primaryCtaLabel: "Erstgespräch anfragen",
-      primaryCtaHref: "/termin",
+      primaryCtaHref: "/termin?avgs=ja",
       secondaryCtaLabel: "Direkt per WhatsApp schreiben",
       secondaryCtaHref: "whatsapp",
       disclaimer: DISCLAIMER,

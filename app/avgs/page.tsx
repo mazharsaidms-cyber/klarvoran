@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { avgsLinks } from "@/lib/avgs-links";
 import { Button } from "@/components/Button";
 import { Section, Eyebrow } from "@/components/Section";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -70,7 +71,8 @@ export default async function AvgsPage({
 }) {
   const source = (await searchParams).kv_source === "google_ads" ? "google_ads" : undefined;
   const terminHref = source ? "/termin?kv_source=google_ads" : "/termin";
-  const terminAvgsHref = source ? "/termin?avgs=ja&kv_source=google_ads" : "/termin?avgs=ja";
+  const links = avgsLinks(source);
+  const terminAvgsHref = links.appointment;
   return (
     <>
       <Breadcrumbs items={[{ href: "/avgs", label: "AVGS" }]} />
@@ -113,7 +115,7 @@ export default async function AvgsPage({
               Frag ein kostenloses Erstgespräch an. Wir prüfen Förderziel, Gültigkeit, Region und gewünschtes Format.
               Den sicheren Weg für die Gutscheinunterlagen besprechen wir danach. Beginne erst nach schriftlicher Bewilligung.
             </p>
-            <Button href={terminAvgsHref} className="mt-5">Gutscheinprüfung anfragen</Button>
+            <Button href={links.redeem} className="mt-5">AVGS einlösen</Button>
           </div>
           <div className="rounded-[var(--radius-md)] border border-navy-100 bg-white p-6 shadow-card">
             <h3 className="text-lg font-bold text-navy">Ich habe noch keinen AVGS</h3>
@@ -162,7 +164,7 @@ export default async function AvgsPage({
           <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">Dein nächster Schritt – einfach erklärt</h2>
           <p className="mt-3 text-white/80">
             Beantworte ein paar einfache Fragen. Du erhältst eine erste Orientierung und kannst bei Bedarf
-            deinen persönlichen Antrag für Jobcenter oder Agentur für Arbeit vorbereiten. Kostenlos und ohne Anmeldung.
+            deinen Antrag bearbeiten, als PDF speichern oder drucken. Kostenlos und ohne Anmeldung.
           </p>
         </div>
         <div className="mx-auto mt-6 max-w-2xl rounded-[var(--radius-lg)] bg-white p-2 sm:p-4">
@@ -241,6 +243,7 @@ export default async function AvgsPage({
               Auch wenn du in Höchst, Zeilsheim oder einem anderen Frankfurter Stadtteil wohnst, kannst du
               dein Anliegen im Erstgespräch schildern. Die Frankfurter Geschäfts- und Postanschrift ist kein Coachingraum.
             </p>
+            <Button href={links.frankfurt} variant="text" className="mt-2">AVGS für Frankfurt am Main →</Button>
           </div>
           <div className="rounded-[var(--radius-md)] border border-navy-100 bg-navy-50 p-5">
             <h3 className="font-bold text-navy">Aus dem Main-Taunus-Kreis</h3>
@@ -249,6 +252,7 @@ export default async function AvgsPage({
               {" "}{siteConfig.presenceLocation.street}, {siteConfig.presenceLocation.zip} {siteConfig.presenceLocation.city}
               {" "}als Veranstaltungsort angegeben. Ob ein Präsenztermin dort möglich ist, bestätigen wir vor der Vereinbarung.
             </p>
+            <Button href={links.district} variant="text" className="mt-2">AVGS im Main-Taunus-Kreis →</Button>
           </div>
         </div>
         <p className="mt-3 max-w-3xl leading-relaxed text-navy-600">

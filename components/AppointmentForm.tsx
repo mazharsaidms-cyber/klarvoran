@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { submitAppointmentRequest } from "@/app/termin/actions";
 import { useLeadForm } from "./useLeadForm";
 import { TextField, TextareaField, RadioGroupField, PrivacyNotice, HoneypotField } from "./form-fields";
@@ -8,18 +8,10 @@ import { Button } from "./Button";
 import { StatusMessage } from "./StatusMessage";
 import { NoScriptContact } from "./NoScriptContact";
 
-export function AppointmentForm({ source }: { source?: "google_ads" }) {
+export function AppointmentForm({ source, voucher = false }: { source?: "google_ads"; voucher?: boolean }) {
   const { state, formAction, pending, formRef, field } = useLeadForm(submitAppointmentRequest);
   const [format, setFormat] = useState("unsicher");
-  const [hasAvgs, setHasAvgs] = useState("unsicher");
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("avgs") === "ja") {
-      setHasAvgs("ja");
-      if (detailsRef.current) detailsRef.current.open = true;
-    }
-  }, []);
+  const [hasAvgs, setHasAvgs] = useState(voucher ? "ja" : "unsicher");
 
   if (state.status === "success" || state.status === "dev-success") return <StatusMessage state={state} />;
 
@@ -41,7 +33,7 @@ export function AppointmentForm({ source }: { source?: "google_ads" }) {
         rows={3}
         error={state.fieldErrors?.message}
       />
-      <details ref={detailsRef} className="rounded-[var(--radius-md)] border border-navy-100 bg-navy-50 p-4">
+      <details open={voucher || undefined} className="rounded-[var(--radius-md)] border border-navy-100 bg-navy-50 p-4">
         <summary className="cursor-pointer font-semibold text-navy">Coachingform und AVGS angeben (optional)</summary>
         <div className="mt-5 space-y-5">
           <RadioGroupField legend="Wie möchtest du teilnehmen?" name="format" value={format} onChange={setFormat} error={state.fieldErrors?.format} options={[
@@ -57,7 +49,7 @@ export function AppointmentForm({ source }: { source?: "google_ads" }) {
           ]} />
         </div>
       </details>
-      <p className="text-sm text-navy-600">Du brauchst für das Erstgespräch noch keinen Gutschein.</p>
+      <p className="text-sm text-navy-600">{hasAvgs === "ja" ? "Halte deinen Gutschein für das Gespräch bereit. Bitte hier keine Gutscheindaten eingeben." : "Du brauchst für das Erstgespräch noch keinen Gutschein."}</p>
       <p className="-mt-2 text-xs leading-relaxed text-navy-600">
         Bitte hier keine Gesundheitsdaten, Diagnosen, vollständigen Bescheide oder Ausweisdokumente eintragen.
       </p>

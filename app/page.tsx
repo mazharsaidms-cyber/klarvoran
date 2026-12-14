@@ -47,7 +47,7 @@ export default function HomePage() {
               Du suchst Arbeit oder eine Ausbildung? Wir finden gemeinsam deinen nächsten Schritt.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <Button href="/avgs#gutschein-vorhanden" onDark>
+              <Button href="/avgs-einloesen" onDark>
                 AVGS schon erhalten? Hier starten
               </Button>
               <Button href="/fachkraefte-kooperationspartner" variant="secondary" onDark>
@@ -58,8 +58,9 @@ export default function HomePage() {
               Noch keinen Gutschein? <a href="/avgs#schnellcheck" className="font-semibold underline underline-offset-4 hover:text-white">AVGS-Schnellcheck starten</a>
             </p>
             <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/80">
-              Für Hofheim, Kriftel, den Main-Taunus-Kreis, Höchst, Zeilsheim und Frankfurt-West.
-              Ob Präsenz, online oder hybrid zu deinem Gutschein passt, klären wir vor der Terminvereinbarung.
+              Für <a href="/avgs-coaching-frankfurt" className="underline underline-offset-4">Frankfurt am Main</a> und den{" "}
+              <a href="/avgs-coaching-main-taunus-kreis" className="underline underline-offset-4">Main-Taunus-Kreis</a> rund um Hofheim.
+              Präsenztermine in Kriftel nach Bestätigung. Online oder hybrid nach Prüfung deines Gutscheins.
             </p>
             <div className="mt-5">
               <TrustBar tone="dark" />

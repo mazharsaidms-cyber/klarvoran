@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createAvgsRequest, type AvgsRequestGoal } from "@/lib/avgs-anfrage";
 import type { AvgsAnliegen, AvgsTraeger } from "@/lib/avgs-logic";
+import { AvgsExport } from "./AvgsExport";
 import { Button } from "./Button";
 import { RadioGroupField } from "./form-fields";
 
@@ -88,9 +89,10 @@ export function AvgsAnfrageAssistent({ need, traeger }: { need: AvgsAnliegen; tr
         {missing.length > 0 && <div className="mb-4 text-sm text-navy-600"><p className="font-semibold text-navy">Diese Angaben fehlen noch in deinen Antworten:</p><ul className="mt-2 list-disc space-y-1 pl-5">{missing.map((question) => <li key={question.key}><button type="button" onClick={() => moveTo(question.step)} className="text-left underline underline-offset-2">{question.label}</button></li>)}</ul><p className="mt-2">Ergänze sie oben oder ersetze die eckigen Klammern direkt im Text.</p></div>}
         {stale && <p role="status" className="mb-3 text-sm font-semibold text-navy">Du hast Antworten geändert. Erstelle den Entwurf in Schritt 3 erneut. Dabei wird dein bearbeiteter Text ersetzt.</p>}
         <label htmlFor="anfrage-entwurf" className="block text-sm font-semibold text-navy">Dein Antrag – vor dem Versenden prüfen und ändern</label>
-        <textarea ref={draftRef} id="anfrage-entwurf" value={draft} onChange={(event) => { setDraft(event.target.value); setCopyStatus(""); }} rows={17} spellCheck className="mt-3 w-full rounded-[var(--radius-sm)] border border-navy-600/65 bg-white p-4 text-sm leading-relaxed text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy" />
+        <textarea ref={draftRef} id="anfrage-entwurf" value={draft} onChange={(event) => { setDraft(event.target.value); setCopyStatus(""); }} rows={17} maxLength={12000} spellCheck className="mt-3 w-full rounded-[var(--radius-sm)] border border-navy-600/65 bg-white p-4 text-sm leading-relaxed text-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy" />
         <p className="mt-3 text-xs leading-relaxed text-navy-600">Übernimm nur zutreffende Angaben und ersetze alle eckigen Klammern. Eine fachliche Stellungnahme von KlarVoran wird bei Bedarf nach einem persönlichen Austausch separat erstellt.</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3"><Button type="button" onClick={copyDraft} disabled={!draft.trim() || stale}>Text kopieren</Button><span role="status" aria-live="polite" className="text-sm text-navy-600">{copyStatus}</span></div>
+        <AvgsExport draft={draft} stale={stale} />
+        <div className="mt-3 flex flex-wrap items-center gap-3"><Button type="button" variant="ghost" onClick={copyDraft} disabled={!draft.trim() || stale}>Text kopieren</Button><span role="status" aria-live="polite" className="text-sm text-navy-600">{copyStatus}</span></div>
       </div>}
       <p className="mt-4 text-xs leading-relaxed text-navy-600">Der Entwurf wird nicht automatisch eingereicht. Prüfe ihn und sende ihn selbst an deine zuständige Stelle. Ob ein AVGS ausgestellt und deine Teilnahme bewilligt wird, entscheidet Jobcenter oder Agentur für Arbeit.</p>
     </div>

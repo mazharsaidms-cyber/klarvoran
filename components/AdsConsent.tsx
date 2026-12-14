@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { readAdsConsent, setAdsConsent } from "@/lib/ads-conversion";
@@ -9,32 +9,40 @@ function isPublicPage(path: string) {
   return !/^\/(teilnehmer|coach|api)(\/|$)/.test(path);
 }
 
+function subscribeConsent(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("klarvoran:consent-change", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("klarvoran:consent-change", notify);
+  };
+}
+
 export function AdsConsent() {
   const pathname = usePathname();
-  const [choice, setChoice] = useState<"granted" | "denied" | null>(null);
-  const [ready, setReady] = useState(false);
+  const choice = useSyncExternalStore(subscribeConsent, readAdsConsent, () => undefined);
+  const [localChoice, setLocalChoice] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const publicPage = isPublicPage(pathname);
 
   useEffect(() => {
-    const saved = readAdsConsent();
-    setChoice(saved);
-    setReady(true);
-    if (saved === "granted" && isPublicPage(window.location.pathname)) setAdsConsent("granted");
     const openSettings = () => setSettingsOpen(true);
     window.addEventListener("klarvoran:ads-consent-settings", openSettings);
     return () => window.removeEventListener("klarvoran:ads-consent-settings", openSettings);
   }, []);
 
   useEffect(() => {
-    if (ready && choice === "granted" && publicPage) setAdsConsent("granted");
-  }, [choice, publicPage, ready]);
+    if (choice === "granted" && publicPage && !document.getElementById("klarvoran-google-ads-tag")) {
+      setAdsConsent("granted");
+    }
+  }, [choice, publicPage]);
 
-  if (!ready || !publicPage || (choice !== null && !settingsOpen)) return null;
+  if (choice === undefined || !publicPage || ((choice !== null || localChoice) && !settingsOpen)) return null;
 
   function choose(value: "granted" | "denied") {
     setAdsConsent(value);
-    setChoice(value);
+    setLocalChoice(true);
+    window.dispatchEvent(new Event("klarvoran:consent-change"));
     setSettingsOpen(false);
   }
 

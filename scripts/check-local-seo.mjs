@@ -18,6 +18,10 @@ const legacyDocuments = ["/dokumente/KlarVoran-Massnahmenblatt-AVGS.pdf", "/doku
 const pages = [
   ["/", "AVGS-Bewerbungscoaching Frankfurt & Hofheim | KlarVoran"],
   ["/avgs", "AVGS-Bewerbungscoaching Frankfurt-West & Main-Taunus | KlarVoran", documents[3]],
+  ["/avgs-einloesen", null, documents[0]],
+  ["/avgs-coaching-frankfurt", null],
+  ["/avgs-coaching-main-taunus-kreis", null],
+  ["/termin", null],
   ["/fachkraefte-kooperationspartner", null, ...documents.slice(0, 3)],
   ["/fuer-jobcenter", null, documents[0]],
   ["/fuer-bildungstraeger", null, documents[1]],

@@ -16,7 +16,8 @@ try {
     });
   });
   process.env.SITE_QA_URL = "http://127.0.0.1:3091";
-  await import("./check-local-seo.mjs");
+  if (process.argv.includes("--site")) await import("./check-site-build.mjs");
+  else await import("./check-local-seo.mjs");
 } finally {
   server.kill("SIGTERM");
 }

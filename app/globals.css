@@ -469,3 +469,20 @@ h1, h2, h3 {
   background: var(--brand-red);
   color: white;
 }
+
+.kv-print-letter { display: none; }
+@media print {
+  body:has(> .kv-print-letter) { display: block; min-height: auto; }
+  body:has(> .kv-print-letter) > :not(.kv-print-letter) { display: none !important; }
+  body > .kv-print-letter {
+    display: block;
+    padding: 5mm;
+    color: #1b222e;
+    font: 11pt/1.4 Arial, sans-serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    orphans: 3;
+    widows: 3;
+  }
+  .kv-print-letter::first-line { font-weight: bold; }
+}

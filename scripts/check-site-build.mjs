@@ -14,12 +14,19 @@ async function htmlFiles(directory) {
 }
 const pages = new Map();
 const dynamicRoutes = new Set(['/teilnehmer', '/coach']);
+const publicDynamic = ['/avgs', '/termin', '/avgs-einloesen', '/avgs-coaching-frankfurt', '/avgs-coaching-main-taunus-kreis'];
 for (const file of await htmlFiles(buildRoot)) {
   const route = path.relative(buildRoot, file).replace(/\.html$/, '');
   if (route.startsWith('_')) continue;
   pages.set(route === 'index' ? '/' : `/${route}`, new JSDOM(await readFile(file, 'utf8')));
 }
-assert.equal(pages.size, 19, 'All statically built content pages must be covered');
+// Public routes reading searchParams are rendered at request time.
+for (const route of publicDynamic) {
+  const response = await fetch(new URL(route, process.env.SITE_QA_URL), { signal: AbortSignal.timeout(20000) });
+  assert.equal(response.status, 200, route);
+  pages.set(route, new JSDOM(await response.text()));
+}
+assert.equal(pages.size, 22, 'All public content pages must be covered');
 let linkCount = 0;
 for (const [route, dom] of pages) {
   const document = dom.window.document;

@@ -4,7 +4,7 @@ export const ADS_CONSENT_KEY = "klarvoran-ads-consent-v1";
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][];
+    dataLayer?: IArguments[];
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -36,7 +36,11 @@ export function setAdsConsent(choice: "granted" | "denied") {
   }
 
   window.dataLayer ||= [];
-  window.gtag ||= (...args: unknown[]) => { window.dataLayer?.push(args); };
+  // gtag.js expects the Arguments object from Google's bootstrap, not a plain array.
+  window.gtag ||= function gtag() {
+    // eslint-disable-next-line prefer-rest-params -- gtag.js uses the Arguments type to identify commands.
+    window.dataLayer?.push(arguments);
+  };
   // Basic consent mode: no Google request or tag before the explicit choice.
   if (!document.getElementById("klarvoran-google-ads-tag")) {
     window.gtag("consent", "default", {

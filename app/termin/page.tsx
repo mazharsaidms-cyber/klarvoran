@@ -16,9 +16,10 @@ export const metadata: Metadata = pageMetadata(
 export default async function TerminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kv_source?: string | string[] }>;
+  searchParams: Promise<{ kv_source?: string | string[]; avgs?: string | string[] }>;
 }) {
-  const source = (await searchParams).kv_source === "google_ads" ? "google_ads" : undefined;
+  const { avgs, kv_source } = await searchParams;
+  const source = kv_source === "google_ads" ? "google_ads" : undefined;
   return (
     <>
       <Breadcrumbs items={[{ href: "/termin", label: "Termin" }]} />
@@ -59,7 +60,7 @@ export default async function TerminPage({
             Wir melden uns zur Abstimmung. Verbindlich ist der Termin erst nach unserer Bestätigung.
           </p>
           <div className="mt-6">
-            <AppointmentForm source={source} />
+            <AppointmentForm source={source} voucher={avgs === "ja"} />
           </div>
         </div>
 

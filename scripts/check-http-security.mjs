@@ -52,8 +52,15 @@ try {
     assert.match(response.headers.get('cache-control') ?? '', /private.*no-store/);
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
     assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/);
-    if (path.startsWith('/teilnehmer')) {
-      assert.ok(/kein ChatGPT-Konto|ChatGPT-Konto ist nicht erforderlich/i.test(await response.text()), `${path}: ordinary email login explained`);
+    const html = await response.text();
+    if (path === '/teilnehmer') {
+      assert.match(html, /type="email"/, `${path}: email login field is rendered`);
+      assert.match(html, /name="email"/, `${path}: email field has its submission name`);
+      assert.match(html, /Code anfordern/, `${path}: one-time-code login is offered`);
+    }
+    if (path === '/teilnehmer/datenschutz') {
+      assert.match(html, /Datenschutzinformation/, `${path}: privacy information is rendered`);
+      assert.match(html, /sechsstelligen Code per E-Mail/, `${path}: email code use is explained`);
     }
   }
   for (const [path, init] of [

@@ -1,6 +1,7 @@
+import { headers } from "next/headers";
 import { siteConfig } from "@/lib/site-config";
 
-export function OrganizationStructuredData() {
+export async function OrganizationStructuredData() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -39,10 +40,10 @@ export function OrganizationStructuredData() {
     ],
   };
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
+  return <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
 }
 
-export function FaqStructuredData({ items }: { items: { question: string; answer: string }[] }) {
+export async function FaqStructuredData({ items }: { items: { question: string; answer: string }[] }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -56,10 +57,10 @@ export function FaqStructuredData({ items }: { items: { question: string; answer
     })),
   };
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
+  return <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
 }
 
-export function ServiceStructuredData() {
+export async function ServiceStructuredData() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -108,7 +109,7 @@ export function ServiceStructuredData() {
     ],
   };
 
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
+  return <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />;
 }
 
 function serializeJsonLd(value: object) {

@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Manrope, JetBrains_Mono } from "next/font/google";
@@ -57,7 +58,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1b222e" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await headers(); // Per-request rendering keeps the CSP nonce unique.
   return (
     <html lang="de" className={`${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">

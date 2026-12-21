@@ -1,27 +1,13 @@
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
-const buildRoot = path.resolve('.next/server/app');
-async function htmlFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const results = await Promise.all(entries.map(async (entry) => {
-    const file = path.join(directory, entry.name);
-    return entry.isDirectory() ? htmlFiles(file) : entry.name.endsWith('.html') ? [file] : [];
-  }));
-  return results.flat();
-}
 const pages = new Map();
 const dynamicRoutes = new Set(['/teilnehmer', '/coach']);
-const publicDynamic = ['/avgs', '/termin', '/avgs-einloesen', '/avgs-coaching-frankfurt', '/avgs-coaching-main-taunus-kreis'];
-for (const file of await htmlFiles(buildRoot)) {
-  const route = path.relative(buildRoot, file).replace(/\.html$/, '');
-  if (route.startsWith('_')) continue;
-  pages.set(route === 'index' ? '/' : `/${route}`, new JSDOM(await readFile(file, 'utf8')));
-}
-// Public routes reading searchParams are rendered at request time.
-for (const route of publicDynamic) {
+const appPaths = JSON.parse(await readFile('.next/server/app-paths-manifest.json', 'utf8'));
+const routes = Object.keys(appPaths).filter((route) => route.endsWith('/page') && !route.startsWith('/_')).map((route) => route.slice(0, -5) || '/');
+for (const route of routes.filter((route) => !dynamicRoutes.has(route))) {
   const response = await fetch(new URL(route, process.env.SITE_QA_URL), { signal: AbortSignal.timeout(20000) });
   assert.equal(response.status, 200, route);
   pages.set(route, new JSDOM(await response.text()));

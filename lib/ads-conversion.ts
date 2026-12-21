@@ -60,6 +60,8 @@ export function setAdsConsent(choice: "granted" | "denied") {
     const script = document.createElement("script");
     script.id = "klarvoran-google-ads-tag";
     script.async = true;
+    const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce;
+    if (nonce) script.nonce = nonce;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${ADS_TAG_ID}`;
     document.head.appendChild(script);
   } else {

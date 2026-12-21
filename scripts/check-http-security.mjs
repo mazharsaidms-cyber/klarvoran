@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
 
 // Dedicated local production process. Empty provider settings prevent real mail
 // or webhook delivery, even if a developer has configured local credentials.
@@ -35,6 +36,17 @@ try {
   assert.equal(home.headers.get('x-powered-by'), null);
   assert.ok(home.headers.get('strict-transport-security'));
   assert.ok(home.headers.get('permissions-policy'));
+  const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce, 'CSP has a per-request nonce');
+  assert.ok(!csp.split(';').find(value => value.trim().startsWith('script-src ')).includes("'unsafe-inline'"));
+  for (const script of new JSDOM(await home.text()).window.document.scripts) {
+    assert.equal(script.nonce, nonce, 'every initial script carries the response nonce');
+  }
+  const second = await fetch(base, { headers: { 'x-nonce': 'caller-chosen-nonce', 'content-security-policy': "script-src 'unsafe-inline'" } });
+  const secondNonce = second.headers.get('content-security-policy').match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(secondNonce && secondNonce !== nonce && secondNonce !== 'caller-chosen-nonce');
+  assert.match(second.headers.get('cache-control') ?? '', /no-store/);
+
 
   const notFound = await fetch(`${base}/audit-nonexistent-page`);
   assert.equal(notFound.status, 404);
